@@ -128,6 +128,7 @@ ESTADO_CORTO = {"MÉXICO": "Estado de México", "CIUDAD DE MÉXICO": "Ciudad de 
                 "MICHOACÁN DE OCAMPO": "Michoacán", "SAN LUIS POTOSI": "San Luis Potosí"}
 
 def graficar_facetas(t, out, ultima_fecha, ncols=8, comun=False, referencia=None, fmt="{:,.0f}", fuente_extra="",
+                     criterio="programa con nombre exacto \"Derecho\"",
                      titulo="Licenciatura en Derecho por estado: programas vigentes en cada año",
                      subtitulo="Acumulado de RVOE federales otorgados menos los retirados, al cierre de cada año. "
                                "Cifra grande = vigentes hoy. Cada panel tiene su propia escala vertical."):
@@ -164,7 +165,7 @@ def graficar_facetas(t, out, ultima_fecha, ncols=8, comun=False, referencia=None
     fig.text(0.01, 0.99, titulo, va="top",
              fontsize=15, weight="bold", color=INK)
     fig.text(0.01, 0.955, subtitulo, va="top", fontsize=10, color=INK2)
-    fig.text(0.01, 0.008, f"{CREDITO}{fuente_extra}.\nSolo RVOE federales propios (sin acuerdos/decretos institucionales); programa con nombre exacto \"Derecho\". "
+    fig.text(0.01, 0.008, f"{CREDITO}{fuente_extra}.\nSolo RVOE federales propios (sin acuerdos/decretos institucionales); {criterio}. "
              f"Solo se descuentan retiros registrados en SIRVOES. {HASTA} al {ultima_fecha}.", fontsize=8, color=INK2)
     fig.tight_layout(rect=(0, 0.035, 1, 0.94), h_pad=1.6, w_pad=1.2)
     fig.savefig(out, facecolor=SURFACE)
@@ -270,6 +271,22 @@ if __name__ == "__main__":
                                f"Gris = tasa nacional ({nacional.iloc[-1]:.1f} en {HASTA}). Misma escala en todos los paneles.")
     print(tasa.loc[[2000, 2010, 2020, HASTA]].T.sort_values(HASTA, ascending=False).round(2).to_markdown())
     print("nacional:", nacional.loc[[2000, 2010, 2020, HASTA]].round(2).to_dict())
+
+    # Economía: todo programa de licenciatura cuyo nombre contiene "Economía" (incluye "Economía y Finanzas", etc.)
+    eco = lic[nombre_limpio(lic["programa"]).str.contains("ECONOMIA")]
+    vec = vigentes_por_anio(eco, eco["estado"], dict.fromkeys(sorted(eco["estado"].dropna().unique())))
+    vec = vec.loc[:, vec.max() > 0]
+    crit_eco = "programa cuyo nombre contiene \"Economía\""
+    graficar_facetas(vec, Path("img/economia_por_estado.png"), ultima, ncols=6, criterio=crit_eco,
+                     titulo="Licenciatura en Economía por estado: programas vigentes en cada año")
+    nac_eco = vec.sum(axis=1) / pob.sum(axis=1) * 1e5
+    tasa_eco = vec / pob[vec.columns] * 1e5
+    graficar_facetas(tasa_eco, Path("img/economia_por_estado_tasa.png"), ultima, ncols=6, comun=True, referencia=nac_eco,
+                     fmt="{:.2f}", fuente_extra=" y de CONAPO (población)", criterio=crit_eco,
+                     titulo="Licenciatura en Economía por estado: programas vigentes por cada 100 mil habitantes",
+                     subtitulo=f"Programas vigentes al cierre de cada año / población a mitad de año (CONAPO) × 100,000. "
+                               f"Gris = tasa nacional ({nac_eco.iloc[-1]:.2f} en {HASTA}). Misma escala en todos los paneles.")
+    print(vec.iloc[-1].sort_values(ascending=False).to_dict(), "total:", vec.iloc[-1].sum())
 
     ing = lic[nombre_limpio(lic["programa"]).str.contains("INGENIER")]
     tipo = clasificar(ing["programa"], TIPOS_ING, OTRAS_ING)

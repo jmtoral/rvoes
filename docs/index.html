@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f7f4ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/auditorio-1100.webp" imagesrcset="img/auditorio-1100.webp 1100w, img/auditorio-2000.webp 2000w" imagesizes="100vw">
 <style>
 :root{
@@ -438,7 +438,8 @@ dialog.ficha::backdrop{background:rgba(35,28,22,.45);backdrop-filter:blur(4px)}
         <div class="campo"><label for="f-area">Área</label><select id="f-area"></select></div>
       </form>
       <div class="barra-acc"><p class="resumen" id="resumen" aria-live="polite">Cargando el registro…</p>
-        <button class="lnk" type="button" id="limpiar">Limpiar filtros</button></div>
+        <span><button class="lnk" type="button" id="limpiar">Limpiar filtros</button>
+        <button class="lnk" type="button" id="descargar-csv">Descargar datos (CSV)</button></span></div>
       <div class="cifras" id="cifras">
         <div><b>—</b><small>programas</small></div><div><b>—</b><small>vigentes</small></div><div><b>—</b><small>retirados</small></div>
         <div><b>—</b><small>instituciones</small></div><div><b>—</b><small>planteles</small></div></div>
@@ -663,6 +664,38 @@ function lineas(el, series, {alto = 280, fmtY = fmt, aria = ""} = {}) {
 function tablaDatos(el, cols, filas) {
   el.innerHTML = `<table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${filas.map(f => `<tr>${f.map(v => `<td>${typeof v === "number" ? fmt(v) : esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
+
+/* ---------- descargas ---------- */
+function bajar(href, nombre) { const a = document.createElement("a"); a.href = href; a.download = nombre; a.click(); }
+function descargarCSV() {
+  const C = D.cat, campo = v => /[",\n]/.test(v = String(v ?? "")) ? `"${v.replace(/"/g, '""')}"` : v;
+  const cab = ["institucion", "plantel", "programa", "nivel", "modalidad", "area", "estado", "municipio", "domicilio", "rvoe",
+    "rvoe_propio", "estatus", "fecha_otorgamiento", "fecha_retiro", "motivo_retiro", "fuente"];
+  const filas = filtrados.map(p => { const pl = D.pl[p.pl]; return [pl[0], pl[1], p.nom, C.nivel[p.niv], C.modalidad[p.mod], C.area[p.area],
+    C.estado[p.edo], pl[3], pl[4], p.rvoe, p.propio ? "SI" : "NO", C.estatus[p.est], p.otor, p.ret, C.motivo_retiro[p.mot], C.fuente[p.fte]]; });
+  const csv = "﻿" + [cab, ...filas].map(f => f.map(campo).join(",")).join("\r\n");  // BOM: Excel abre bien los acentos
+  const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  bajar(url, "rvoes_seleccion.csv"); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/* Botón "Descargar imagen" en cada obra; html-to-image se carga solo al primer clic */
+let h2i;
+const cargarH2I = () => h2i ||= new Promise((ok, mal) => { const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"; s.onload = () => ok(window.htmlToImage); s.onerror = mal; document.head.append(s); });
+document.querySelectorAll("article.obra").forEach(art => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "lnk descarga"; b.textContent = "Descargar imagen (PNG)";
+  b.addEventListener("click", async () => {
+    b.disabled = true; b.textContent = "Generando…";
+    try {
+      const png = await (await cargarH2I()).toPng(art, {pixelRatio: 2, backgroundColor: "#fff",
+        filter: n => !(n.classList && ["descarga", "tip", "play"].some(c => n.classList.contains(c))) && n.tagName !== "DETAILS"
+          && n.getAttribute?.("aria-pressed") !== "false"});  // de los botones de medida/escala queda solo el activo
+      bajar(png, sinAcentos((art.querySelector("h3") || art.closest("section").querySelector("h2")).textContent).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png");
+      b.textContent = "Descargar imagen (PNG)";
+    } catch (e) { b.textContent = "No se pudo generar la imagen"; } finally { b.disabled = false; }
+  });
+  art.append(b);
+});
+$("descargar-csv").addEventListener("click", descargarCSV);
 
 /* ---------- carga ---------- */
 fetch("data/rvoes.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(iniciar).catch(e => {
