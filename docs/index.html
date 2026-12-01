@@ -200,7 +200,7 @@ details.datos th{color:var(--texto-2);font-weight:500}
 .ctrl-tm{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
 
 /* Explorador */
-.filtros{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:12px;align-items:end;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--borde);border-radius:var(--r);padding:18px}
+.filtros{display:grid;grid-template-columns:1.4fr repeat(6,minmax(0,1fr));gap:12px;align-items:end;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--borde);border-radius:var(--r);padding:18px}
 @media (max-width:1080px){.filtros{grid-template-columns:repeat(3,1fr)}.filtros .campo-busqueda{grid-column:1/-1}}
 @media (max-width:600px){.filtros{grid-template-columns:1fr 1fr;padding:14px}}
 .campo label{display:block;font:500 13px/1.2 var(--texto-f);color:var(--texto-2);margin-bottom:6px}
@@ -346,11 +346,11 @@ dialog.ficha::backdrop{background:rgba(35,28,22,.45);backdrop-filter:blur(4px)}
       <div class="friso"><img src="img/mural.webp" srcset="img/mural-600.webp 600w, img/mural.webp 1155w" sizes="(max-width:1240px) 100vw, 1240px" alt="" loading="lazy" width="1155" height="255">
         <div class="rotulo"><span class="num">Sala I</span><h2 id="t-areas">Áreas del conocimiento</h2></div></div>
       <div class="intro">
-        <p id="areas-intro">Cada tarjeta es un área del conocimiento: cuántos programas tiene vigentes hoy y cómo creció su colección año con año. Toca una para abrirla en el registro.</p>
+        <p id="areas-intro">Cada tarjeta es un área del conocimiento: cuántos programas tiene vigentes hoy y cómo creció su colección año con año. Toca una para abrirla en Tu selección.</p>
         <div class="segmentos" role="group" aria-label="Nivel de estudios" id="seg-nivel"></div>
       </div>
       <div class="coleccion" id="coleccion"></div>
-      <p class="nota">Trayectoria 2000–2026 de programas vigentes con RVOE propio (sin los acuerdos o decretos institucionales, fechados en 1952 o 1988). SIRVOES usa dos catálogos de áreas; aquí se unifican, y el catálogo antiguo agrupa administración dentro de ciencias sociales.</p>
+      <p class="nota">Trayectoria 2000–2026 de programas vigentes con RVOE propio (sin los acuerdos o decretos institucionales, fechados en 1952 o 1988). SIRVOES usa dos catálogos de áreas; aquí se unifican, y el catálogo antiguo agrupa administración dentro de ciencias sociales. Derecho, ciencias jurídicas y criminología se separan de ciencias sociales por el nombre del programa.</p>
     </div>
   </section>
 
@@ -426,7 +426,7 @@ dialog.ficha::backdrop{background:rgba(35,28,22,.45);backdrop-filter:blur(4px)}
     <div class="envoltura">
       <div class="friso"><img src="img/mural.webp" srcset="img/mural-600.webp 600w, img/mural.webp 1155w" sizes="(max-width:1240px) 100vw, 1240px" alt="" loading="lazy" width="1155" height="255" style="object-position:70% 50%">
         <div class="rotulo"><span class="num">Sala V · Explora con filtros</span><h2 id="t-sel">Tu selección</h2></div></div>
-      <div class="intro"><p>Busca por institución, programa, municipio o número de RVOE y acota por estado, nivel, modalidad, estatus o área. Las cifras, las obras de esta sala y El registro de abajo cambian con tu selección.</p></div>
+      <div class="intro"><p>Busca por institución, programa, municipio o número de RVOE y acota por estado, nivel, modalidad, estatus, área o disciplina. Las cifras, las obras de esta sala y El registro de abajo cambian con tu selección.</p></div>
 
       <form class="filtros" role="search" onsubmit="return false">
         <div class="campo campo-busqueda"><label for="f-q">Buscar</label>
@@ -436,6 +436,7 @@ dialog.ficha::backdrop{background:rgba(35,28,22,.45);backdrop-filter:blur(4px)}
         <div class="campo"><label for="f-modalidad">Modalidad</label><select id="f-modalidad"></select></div>
         <div class="campo"><label for="f-estatus">Estatus</label><select id="f-estatus"></select></div>
         <div class="campo"><label for="f-area">Área</label><select id="f-area"></select></div>
+        <div class="campo"><label for="f-disc">Disciplina</label><select id="f-disc"></select></div>
       </form>
       <div class="barra-acc"><p class="resumen" id="resumen" aria-live="polite">Cargando el registro…</p>
         <span><button class="lnk" type="button" id="limpiar">Limpiar filtros</button>
@@ -579,7 +580,9 @@ const AREA_MACRO = {"ADMINISTRACIÓN Y NEGOCIOS": "Administración y negocios", 
   "INGENIERÍA, MANUFACTURA Y CONSTRUCCIÓN": "Ingeniería, manufactura y construcción", "SALUD": "Salud", "ARTES Y HUMANIDADES": "Artes y humanidades",
   "TECNOLOGÍAS DE LA INFORMACIÓN Y LA COMUNICACIÓN": "Tecnologías de la información", "CIENCIAS NATURALES, EXACTAS Y DE LA COMPUTACIÓN": "Ciencias naturales y exactas",
   "CIENCIAS NATURALES, MATEMÁTICAS Y ESTADÍSTICA": "Ciencias naturales y exactas", "SERVICIOS": "Servicios", "AGRONOMÍA Y VETERINARIA": "Agronomía y veterinaria"};
-const MACROS = [...new Set(Object.values(AREA_MACRO))].sort((a, b) => a.localeCompare(b, "es"));
+const SOC_DER = "Ciencias sociales y derecho", SOC = "Ciencias sociales", DER = "Derecho y ciencias jurídicas";
+/* Ese grupo se parte por programa: lo jurídico (la disciplina Derecho del duelo) va a su propia área */
+const MACROS = [...new Set(Object.values(AREA_MACRO))].flatMap(m => m === SOC_DER ? [SOC, DER] : [m]).sort((a, b) => a.localeCompare(b, "es"));
 
 /* Grupos por palabra clave (mismas reglas que graficas.py) */
 const JURIDICO = /DERECHO|JURIDIC|CRIMIN|PENAL|JUICIO|FORENS|SEGURIDAD PUBLICA|JUSTICIA/;
@@ -595,7 +598,7 @@ const TESELAS = {"BAJA CALIFORNIA": ["BC", 0, 0], "SONORA": ["SON", 1, 0], "CHIH
 const RAMPA = ["#fbeee2", "#f6d3b4", "#f0b083", "#e48a55", "#cf6532", "#a84822", "#7a3216"];  // crema (poco) a terracota (mucho)
 
 let D, P = [], filtrados = [];
-let est = {q: "", estado: "", nivel: "", modalidad: "", estatus: "", area: "", orden: "inst", pag: 1};
+let est = {q: "", estado: "", nivel: "", modalidad: "", estatus: "", area: "", disc: "", orden: "inst", pag: 1};
 const redibujar = [];  // gráficas que dependen del ancho
 
 /* ---------- utilidades de gráfica ---------- */
@@ -706,11 +709,12 @@ fetch("data/rvoes.json").then(r => { if (!r.ok) throw new Error(r.status); retur
 function iniciar(datos) {
   D = datos;
   const C = D.cat, VIG = C.estatus.indexOf("VIGENTE");
-  const macroDe = C.area.map(a => AREA_MACRO[a] ? MACROS.indexOf(AREA_MACRO[a]) : -1);
+  const macroDe = C.area.map(a => AREA_MACRO[a] === SOC_DER ? -2 : AREA_MACRO[a] ? MACROS.indexOf(AREA_MACRO[a]) : -1);
+  const iSoc = MACROS.indexOf(SOC), iDer = MACROS.indexOf(DER), esDer = DISCIPLINAS[0][2];
   const NN = D.nombres.map(n => sinAcentos(n).toUpperCase());  // nombre sin acentos, para las disciplinas
   P = D.pr.map((r, i) => {
     const pl = D.pl[r[0]], nom = D.nombres[r[1]];
-    return {i, pl: r[0], nom, niv: r[2], mod: r[3], area: r[4], macro: macroDe[r[4]], rvoe: r[5], est: r[6], otor: r[7], ret: r[8], mot: r[9], fte: r[10],
+    return {i, pl: r[0], nom, niv: r[2], mod: r[3], area: r[4], macro: macroDe[r[4]] === -2 ? (esDer(NN[r[1]]) ? iDer : iSoc) : macroDe[r[4]], rvoe: r[5], est: r[6], otor: r[7], ret: r[8], mot: r[9], fte: r[10],
       dgair: r[11], idp: r[12], edo: pl[2], ao: +r[7].slice(0, 4) || null, ar: +r[8].slice(0, 4) || null, vig: r[6] === VIG,
       nn: NN[r[1]], propio: /^\d{6,}$/.test(r[5]) /* "142" a secas es el ACUERDO 142 (UNITEC) */, busca: sinAcentos([pl[0], pl[1], pl[3], nom, r[5]].join(" "))};
   });
@@ -750,7 +754,7 @@ function salaAreas() {
       const s = tray.get(k) || new Array(N).fill(0), a20 = s[2020 - DESDE], hoy = s[N - 1];
       const delta = a20 > 0 ? Math.round((hoy / a20 - 1) * 100) : null;
       const tops = [...top.get(k)].sort((a, b) => b[1] - a[1]).slice(0, 3);
-      return `<button class="pieza" type="button" data-macro="${k}" aria-label="${esc(MACROS[k])}: ${fmt(vigHoy.get(k))} programas vigentes. Abrir en el registro">
+      return `<button class="pieza" type="button" data-macro="${k}" aria-label="${esc(MACROS[k])}: ${fmt(vigHoy.get(k))} programas vigentes. Abrir en Tu selección">
         <div class="pieza-int"><div class="cab"><span class="rango">#${String(i + 1).padStart(2, "0")}</span><span>vigentes hoy</span></div>
         <h3>${esc(MACROS[k])}</h3><div class="grande">${fmt(vigHoy.get(k))}</div>
         ${delta === null ? `<span class="delta">nueva desde 2020</span>` : `<span class="delta ${delta < 0 ? "neg" : ""}">${delta >= 0 ? "▲" : "▼"} ${fmt(Math.abs(delta))}% desde 2020 <span style="color:var(--texto-3)">(RVOE propio)</span></span>`}
@@ -758,8 +762,8 @@ function salaAreas() {
         <ul class="top">${tops.map(([n, c]) => `<li><span>${esc(titulo(n))}</span><span>${fmt(c)}</span></li>`).join("")}</ul></div></button>`;
     }).join("");
     $("coleccion").querySelectorAll(".pieza").forEach(b => b.addEventListener("click", () => {
-      est = {...est, q: "", estado: "", modalidad: "", estatus: "", area: b.dataset.macro, nivel: ni >= 0 ? String(ni) : "", pag: 1};
-      sincronizar(); aplicar(); $("registro").scrollIntoView();
+      est = {...est, q: "", estado: "", modalidad: "", estatus: "", area: b.dataset.macro, disc: "", nivel: ni >= 0 ? String(ni) : "", pag: 1};
+      sincronizar(); aplicar(); $("seleccion").scrollIntoView();
     }));
   };
   $("seg-nivel").addEventListener("click", e => {
@@ -774,6 +778,7 @@ let pintarSeleccion = () => {};
 function describeFiltros() {
   const C = D.cat, f = [];
   if (est.nivel) f.push(titulo(C.nivel[+est.nivel])); if (est.area) f.push(MACROS[+est.area]);
+  if (est.disc) f.push((DISCIPLINAS.find(d => d[0] === est.disc) || [, est.disc])[1]);
   if (est.modalidad) f.push(titulo(C.modalidad[+est.modalidad])); if (est.estatus) f.push(titulo(C.estatus[+est.estatus]));
   if (est.estado) f.push(nomEstado(C.estado[+est.estado])); if (est.q.trim()) f.push(`"${est.q.trim()}"`);
   return f;
@@ -1112,38 +1117,40 @@ function iniciarRegistro() {
   const llenar = (id, vals, todos, f) => $(id).innerHTML = `<option value="">${todos}</option>` + vals.map((v, i) => v ? `<option value="${i}">${esc(f(v))}</option>` : "").join("");
   llenar("f-estado", C.estado, "Todos", nomEstado); llenar("f-nivel", C.nivel, "Todos", titulo); llenar("f-modalidad", C.modalidad, "Todas", titulo);
   llenar("f-estatus", C.estatus, "Todos", titulo); llenar("f-area", MACROS, "Todas", s => s);
+  $("f-disc").innerHTML = `<option value="">Todas</option>` + [...DISCIPLINAS].sort((a, b) => a[1].localeCompare(b[1], "es")).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
   const deb = (f, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; };
   $("f-q").addEventListener("input", deb(() => { est.q = $("f-q").value; est.pag = 1; aplicar(); }, 180));
-  for (const k of ["estado", "nivel", "modalidad", "estatus", "area"]) $("f-" + k).addEventListener("change", e => { est[k] = e.target.value; est.pag = 1; aplicar(); });
+  for (const k of ["estado", "nivel", "modalidad", "estatus", "area", "disc"]) $("f-" + k).addEventListener("change", e => { est[k] = e.target.value; est.pag = 1; aplicar(); });
   $("f-orden").addEventListener("change", e => { est.orden = e.target.value; est.pag = 1; aplicar(); });
-  $("limpiar").addEventListener("click", () => { est = {...est, q: "", estado: "", nivel: "", modalidad: "", estatus: "", area: "", pag: 1}; sincronizar(); aplicar(); });
+  $("limpiar").addEventListener("click", () => { est = {...est, q: "", estado: "", nivel: "", modalidad: "", estatus: "", area: "", disc: "", pag: 1}; sincronizar(); aplicar(); });
   $("ficha-cerrar").addEventListener("click", () => $("ficha").close());
   $("ficha").addEventListener("click", e => { if (e.target === $("ficha")) $("ficha").close(); });
   addEventListener("hashchange", () => { if (leerHash()) { sincronizar(); aplicar(false); } });
   leerHash(); sincronizar(); aplicar(false);
   redibujar.push(() => pintarAnios());
 }
-const CLAVES = ["q", "estado", "nivel", "modalidad", "estatus", "area", "orden"];
+const CLAVES = ["q", "estado", "nivel", "modalidad", "estatus", "area", "disc", "orden"];
 function leerHash() {
   const h = new URLSearchParams(location.hash.slice(1)); if (![...h.keys()].some(k => CLAVES.includes(k) || k === "pag")) return false;
   for (const k of CLAVES) est[k] = h.get(k) ?? (k === "orden" ? "inst" : ""); est.pag = +h.get("pag") || 1; return true;
 }
 function escribirHash() {
   const h = new URLSearchParams();
-  for (const k of CLAVES.slice(0, 6)) if (est[k]) h.set(k, est[k]);
+  for (const k of CLAVES.slice(0, -1)) if (est[k]) h.set(k, est[k]);
   if (est.orden !== "inst") h.set("orden", est.orden); if (est.pag > 1) h.set("pag", est.pag);
   history.replaceState(null, "", h.toString() ? "#" + h : location.pathname + location.search);
 }
-function sincronizar() { $("f-q").value = est.q; for (const k of ["estado", "nivel", "modalidad", "estatus", "area", "orden"]) $("f-" + k).value = est[k]; }
+function sincronizar() { $("f-q").value = est.q; for (const k of ["estado", "nivel", "modalidad", "estatus", "area", "disc", "orden"]) $("f-" + k).value = est[k]; }
 function aplicar(hash = true) {
   const t = sinAcentos(est.q.trim()).split(/\s+/).filter(Boolean), n = k => est[k] === "" ? -1 : +est[k];
   const f = {edo: n("estado"), niv: n("nivel"), mod: n("modalidad"), est: n("estatus"), macro: n("area")};
-  filtrados = P.filter(p => (f.edo < 0 || p.edo === f.edo) && (f.niv < 0 || p.niv === f.niv) && (f.mod < 0 || p.mod === f.mod) &&
+  const disc = est.disc && (DISCIPLINAS.find(d => d[0] === est.disc) || [])[2];
+  filtrados = P.filter(p => (!disc || disc(p.nn)) && (f.edo < 0 || p.edo === f.edo) && (f.niv < 0 || p.niv === f.niv) && (f.mod < 0 || p.mod === f.mod) &&
     (f.est < 0 || p.est === f.est) && (f.macro < 0 || p.macro === f.macro) && t.every(w => p.busca.includes(w)));
   const inst = p => D.pl[p.pl][0], o = est.orden;
   filtrados.sort(o === "reciente" ? (a, b) => (b.otor || "").localeCompare(a.otor || "") : o === "antiguo" ? (a, b) => (a.otor || "9999").localeCompare(b.otor || "9999")
     : o === "prog" ? (a, b) => a.nom.localeCompare(b.nom, "es") || inst(a).localeCompare(inst(b), "es") : (a, b) => inst(a).localeCompare(inst(b), "es") || a.nom.localeCompare(b.nom, "es"));
-  const hay = t.length || Object.values(f).some(v => v >= 0);
+  const hay = t.length || !!disc || Object.values(f).some(v => v >= 0);
   $("resumen").innerHTML = hay ? `<b>${fmt(filtrados.length)}</b> programas coinciden con la búsqueda.` : `<b>${fmt(filtrados.length)}</b> programas en el registro.`;
   $("limpiar").hidden = !hay;
   pintarCifras($("cifras"), filtrados); pintarAnios(); pintarBarras(); pintarTabla(); pintarSeleccion();
